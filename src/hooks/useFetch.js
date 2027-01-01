@@ -6,20 +6,27 @@ function useFetch(url) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
+
     fetch(url)
       .then((r) => {
         if (!r.ok) throw new Error("Failed to fetch");
         return r.json();
       })
       .then((fetchedData) => {
+        if (cancelled) return;
         setData(fetchedData);
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         setError(err.message);
         setLoading(false);
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, [url]);
 
   return { data, setData, loading, error };

@@ -79,10 +79,9 @@ This document explains the main files and folders in the project so your teammat
 - Sends `POST` requests for new products and `PUT` requests for updates.
 
 ### `AdminLogin.jsx`
-- Login screen displayed before the admin portal.
-- Requires the correct admin password before `AdminPortal` is shown.
-- Reads the password from `VITE_ADMIN_PASSWORD` in `.env`.
-- Protects the `/admin` route from direct access without authentication.
+- Demo login screen displayed before the admin portal.
+- Uses a public demo password shown on the form.
+- This is a client-side demo check, not real authentication or authorization.
 
 ### `AdminPortal.jsx`
 - Adds a logout button for signed-in admin users.
@@ -116,10 +115,10 @@ This document explains the main files and folders in the project so your teammat
 - Static assets served by Vite.
 - Typically contains images or other files that do not require processing.
 
-## `src/tests/`
+## `tests/`
 
-- Contains unit and component tests for the app.
-- Examples include tests for admin pages, landing page behavior, forms, product page UI, and search bar filtering.
+- Contains Vitest component tests for the app.
+- Examples include tests for admin login, admin pages, landing page behavior, forms, product page UI, and search bar filtering.
 
 ## Notes for teammates
 

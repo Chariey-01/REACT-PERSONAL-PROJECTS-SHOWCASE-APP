@@ -1,17 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-
-const css = `
-  /* ... all your existing styles ... */
-
-  .hero-accent {
-    background: linear-gradient(130deg, #a855f7 0%, #4ade80 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    font-style: italic;
-  }
-`;  // ← CSS string from tests/landingpage.test.js
+import css from "./landingPageStyles";
 
 /* ── StarCanvas — live animated background ── */
 function StarCanvas() {

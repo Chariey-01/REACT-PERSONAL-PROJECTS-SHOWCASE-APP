@@ -94,7 +94,7 @@ function ProductCard({ product, onAddToCart, isAdmin, onEdit, onDelete }) {
             </button>
             <button
               className="admin-delete-button"
-              onClick={() => onDelete(product.id)}
+              onClick={handleDelete}
               type="button"
             >
               Delete
