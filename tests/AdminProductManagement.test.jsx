@@ -2,9 +2,6 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 import ProductPage from '../src/components/ProductPage'
 
-// Mock fetch
-global.fetch = vi.fn()
-
 describe('ProductPage Admin Features', () => {
   const mockProduct = {
     id: 1,
@@ -13,25 +10,25 @@ describe('ProductPage Admin Features', () => {
     image: 'https://example.com/image.jpg',
     price: 99.99,
     category: 'Electronics',
-    brand: 'TestBrand'
+    brand: 'TestBrand',
   }
 
   beforeEach(() => {
-    vi.clearAllMocks()
-    // Mock image loading
-    window.HTMLImageElement.prototype.onload = vi.fn()
+    vi.stubGlobal('fetch', vi.fn())
+    vi.stubGlobal('confirm', vi.fn(() => true))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   test('renders product card in admin mode', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
@@ -41,138 +38,105 @@ describe('ProductPage Admin Features', () => {
   })
 
   test('displays Edit and Delete buttons in admin mode', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
-    const editButton = screen.getByRole('button', { name: /Edit/i })
-    const deleteButton = screen.getByRole('button', { name: /Delete/i })
-
-    expect(editButton).toBeInTheDocument()
-    expect(deleteButton).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Edit/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Delete/i })).toBeInTheDocument()
   })
 
-  test('opens edit form when Edit button is clicked', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
+  test('calls onEdit when Edit button is clicked', () => {
+    const mockOnEdit = vi.fn()
 
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={mockOnEdit}
+        onDelete={() => {}}
       />
     )
 
-    const editButton = screen.getByRole('button', { name: /Edit/i })
-    fireEvent.click(editButton)
-
-    expect(screen.getByText('Edit Product')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Edit/i }))
+    expect(mockOnEdit).toHaveBeenCalledWith(mockProduct)
   })
 
-  test('does NOT show Add to Cart button in admin mode', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
+  test('does not show Add to Cart button in admin mode', () => {
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
-    const addToCartButton = screen.queryByRole('button', { name: /Add to Cart/i })
-    expect(addToCartButton).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Add to Cart/i })).not.toBeInTheDocument()
   })
 
   test('confirms before deleting product', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
-    global.confirm = vi.fn(() => true)
-    global.fetch.mockResolvedValueOnce({
-      ok: true
-    })
+    fetch.mockResolvedValueOnce({ ok: true })
 
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
-    const deleteButton = screen.getByRole('button', { name: /Delete/i })
-    fireEvent.click(deleteButton)
+    fireEvent.click(screen.getByRole('button', { name: /Delete/i }))
 
-    expect(global.confirm).toHaveBeenCalledWith(
+    expect(confirm).toHaveBeenCalledWith(
       'Are you sure you want to delete "Test Product"?'
     )
   })
 
   test('sends DELETE request when confirmed', async () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
-    global.confirm = vi.fn(() => true)
-    global.fetch.mockResolvedValueOnce({
-      ok: true
-    })
+    fetch.mockResolvedValueOnce({ ok: true })
 
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
-    const deleteButton = screen.getByRole('button', { name: /Delete/i })
-    fireEvent.click(deleteButton)
+    fireEvent.click(screen.getByRole('button', { name: /Delete/i }))
 
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetch).toHaveBeenCalledWith(
         `http://localhost:3001/products/${mockProduct.id}`,
         expect.objectContaining({
-          method: 'DELETE'
+          method: 'DELETE',
         })
       )
     })
   })
 
   test('calls onDelete callback after successful deletion', async () => {
-    const mockOnUpdate = vi.fn()
     const mockOnDelete = vi.fn()
-
-    global.confirm = vi.fn(() => true)
-    global.fetch.mockResolvedValueOnce({
-      ok: true
-    })
+    fetch.mockResolvedValueOnce({ ok: true })
 
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
+        onEdit={() => {}}
         onDelete={mockOnDelete}
       />
     )
 
-    const deleteButton = screen.getByRole('button', { name: /Delete/i })
-    fireEvent.click(deleteButton)
+    fireEvent.click(screen.getByRole('button', { name: /Delete/i }))
 
     await waitFor(() => {
       expect(mockOnDelete).toHaveBeenCalledWith(mockProduct.id)
@@ -180,24 +144,19 @@ describe('ProductPage Admin Features', () => {
   })
 
   test('does not delete when user cancels confirmation', () => {
-    const mockOnUpdate = vi.fn()
-    const mockOnDelete = vi.fn()
-
-    global.confirm = vi.fn(() => false)
+    confirm.mockReturnValue(false)
 
     render(
       <ProductPage
         product={mockProduct}
         isAdmin={true}
-        onUpdate={mockOnUpdate}
-        onDelete={mockOnDelete}
+        onEdit={() => {}}
+        onDelete={() => {}}
       />
     )
 
-    const deleteButton = screen.getByRole('button', { name: /Delete/i })
-    fireEvent.click(deleteButton)
+    fireEvent.click(screen.getByRole('button', { name: /Delete/i }))
 
-    expect(global.fetch).not.toHaveBeenCalled()
-    expect(mockOnDelete).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
   })
 })

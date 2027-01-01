@@ -1,315 +1,147 @@
-# Aurevia E-Commerce Platform
+# AuRevia Showcase App
 
-## Live Demo
+A small React + Vite storefront demo. Shoppers can browse products, search and filter the catalog, and add items to a cart. An admin screen can add, edit, and delete products against a local JSON API.
 
-🌐 [https://react-personal-projects-showcase-ap.vercel.app/](https://react-personal-projects-showcase-ap.vercel.app/)
+This repository is a learning/showcase project. It is a frontend demo, not a production shop.
 
----
+## Live demo
 
-# Overview
+[https://react-personal-projects-showcase-ap.vercel.app/](https://react-personal-projects-showcase-ap.vercel.app/)
 
-Aurevia is a modern Single Page Application (SPA) e-commerce platform built to provide users with a smooth and interactive shopping experience. The project focuses on responsive design, product management, clean UI structure, and full-stack integration.
+The deployed frontend still needs a product API. Product requests currently go to `http://localhost:3001/products`, so catalog and admin data load only when that local API is running.
 
-The application allows users to browse products, search products, manage products through an admin portal, and interact with a dynamic frontend powered by React.
+## Features
 
-This project was collaboratively developed as a software engineering group project.
+### Shop
 
----
+- Landing page with navigation to the shop and admin screens
+- Product listing from a JSON API
+- Search by product name
+- Category filter and price filters
+- Product cards with image fallbacks
+- Shopping cart with quantity controls, remove, and clear
+- Light/dark theme toggle
 
-# Features
+### Admin (demo only)
 
-## User Features
+- Client-side admin login screen
+- Add, edit, and delete products
+- Search and admin-oriented filters
 
-* Browse available products
-* Search for products dynamically
-* Responsive modern UI
-* Product cards with images and details
-* Category-based organization
-* Fast navigation using React routing
-* Dynamic rendering without page reloads
+### Technical
 
-## Admin Features
+- React single-page app with React Router
+- Vite build tooling
+- Component tests with Vitest and Testing Library
+- ESLint
+- Local product data in `db.json`
 
-* Add new products
-* Edit existing products
-* Delete products
-* Manage product inventory through forms
-* Fetch and update data from backend server
+## Honest status
 
-## Technical Features
+- There is **no backend authentication**. The admin login is a **demo-only client-side check**. It is not real security.
+- The demo password is public and shown on the login screen. Anyone can open `/admin` in the browser tools or skip the form.
+- Product create/update/delete calls go directly from the browser to `http://localhost:3001`. There is no server-side authorization.
+- Cart and admin session state live in React memory and reset on refresh.
+- Tailwind CSS is not used. Styling is plain CSS.
+- `json-server` is a local development API for `db.json`. It is not a production backend.
 
-* React Single Page Application (SPA)
-* Component-based architecture
-* Backend API integration
-* State management using React Hooks
-* Tailwind CSS styling
-* Local JSON server/backend support
-* Git and GitHub collaboration workflow
-* Deployment using Vercel
+A previous version stored an admin password in a committed `.env` file as `VITE_ADMIN_PASSWORD`. Vite inlines `VITE_` variables into client JavaScript, so that value was never a secret. `.env` is no longer tracked. The old password remains in git history and is compromised. If it was reused anywhere else, change it there. History rewrite is optional and requires owner approval; see `docs/SECURITY-REMEDIATION.md`.
 
----
+## Tech stack
 
-# Tech Stack
+- React
+- React Router
+- Vite
+- Vitest
+- JSON Server (local development API)
+- CSS
 
-## Frontend
+## Project structure
 
-* React.js
-* JavaScript (ES6+)
-* Tailwind CSS
-* React Router DOM
-* Vite
-
-## Backend
-
-* JSON Server / Local Backend Server
-* REST API
-
-## Deployment
-
-* Vercel
-
-## Version Control
-
-* Git
-* GitHub
-
----
-
-# Project Structure
-
-```bash
-project-root/
-│
-├── public/
+```text
+.
+├── db.json                 # Local product data
+├── public/                 # Static assets
 ├── src/
-│   ├── components/
-│   ├── pages/
-│   ├── assets/
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-│
-├── server/
-│   └── db.json
-│
+│   ├── components/         # UI components, including admin login
+│   ├── pages/              # Shop and admin pages
+│   ├── hooks/              # Shared hooks
+│   ├── App.jsx             # Routes, cart state, theme, admin demo gate
+│   └── main.jsx
+├── tests/                  # Vitest component tests
+├── .env.example            # Placeholder env file; no secrets required
 ├── package.json
-├── vite.config.js
-└── README.md
+└── vite.config.js
 ```
 
----
+## Setup
 
-# Installation and Setup
-
-## 1. Clone the Repository
-
-```bash
-git clone <repository-url>
-```
-
-## 2. Navigate Into the Project Folder
-
-```bash
-cd project-folder
-```
-
-## 3. Install Dependencies
+1. Clone the repository and open the project folder.
+2. Install dependencies:
 
 ```bash
 npm install
 ```
 
----
-
-# Running the Project
-
-## Start the Frontend Development Server
+3. Copy the example env file if you want a local `.env`. The app does not need secrets to run:
 
 ```bash
-npm run dev
+cp .env.example .env
 ```
 
-The frontend application will run on:
+Do not commit `.env`.
 
-```bash
-http://localhost:5173/
-```
+## Run the app
 
----
-
-# Running the Backend Server
-
-This project uses a backend server for storing and managing product data.
-
-## Start the Backend Server
+Start the local product API in one terminal:
 
 ```bash
 npm run server
 ```
 
-OR
+The API listens on [http://localhost:3001/](http://localhost:3001/). Products are available at `GET /products`.
+
+Start the frontend in another terminal:
 
 ```bash
-json-server --watch db.json --port 3000
+npm run dev
 ```
 
-The backend server runs on:
+The app runs on [http://localhost:5173/](http://localhost:5173/).
+
+Other scripts:
 
 ```bash
-http://localhost:3000/
+npm run build     # production build
+npm run preview   # preview the production build
+npm run lint      # ESLint
+npm test          # Vitest, single run
+npm run test:watch
 ```
 
----
+## Admin demo login
 
-# API Example
+Open `/admin`. The login form is a demo gate only.
 
-Example endpoint:
+- Demo password: `demo`
+- This check runs entirely in the browser
+- It does not protect product data
+
+## Tests
 
 ```bash
-GET /products
+npm test
 ```
 
-Example fetch request:
+Tests cover the landing page, shop search UI, product cards, admin product actions, the demo admin login, and the admin portal fetch.
 
-```javascript
-fetch("http://localhost:3000/products")
-  .then((res) => res.json())
-  .then((data) => console.log(data));
-```
+## Security notes
 
----
+- Do not put passwords or API keys in `VITE_` variables. Vite bundles those values into client JavaScript.
+- Keep real secrets out of git. Use `.env` locally and commit only `.env.example`.
+- A client-only admin password cannot protect this app. Real authentication needs a backend.
+- The previously committed admin credential remains in git history and must be treated as exposed. Follow `docs/SECURITY-REMEDIATION.md`. History rewrite is not part of this change and needs owner approval.
 
-# Routing
-
-The application uses React Router for navigation.
-
-Example routes:
-
-```jsx
-<Route path="/" element={<HomePage />} />
-<Route path="/products" element={<ProductPage />} />
-<Route path="/admin" element={<AdminPortal />} />
-```
-
----
-
-# Team Collaboration Workflow
-
-This project was developed collaboratively using Git and GitHub.
-
-## Workflow Used
-
-1. Clone the repository
-2. Create a feature branch
-3. Work on assigned tasks
-4. Commit changes
-5. Push branch to GitHub
-6. Create Pull Requests
-7. Review and merge changes
-
-Example:
-
-```bash
-git checkout -b feature/product-page
-```
-
-```bash
-git add .
-git commit -m "Created product page"
-git push origin feature/product-page
-```
-
----
-
-# Challenges Faced
-
-During development, the team encountered several real-world software engineering challenges including:
-
-* Git merge conflicts
-* Pull request synchronization
-* Backend and frontend integration
-* Broken image URLs
-* Routing configuration
-* State management issues
-* Team collaboration coordination
-* Deployment debugging
-
-These challenges helped improve teamwork, debugging skills, and understanding of real-world development workflows.
-
----
-
-# Future Improvements
-
-Potential future upgrades include:
-
-* Shopping cart functionality
-* Authentication and authorization
-* Payment integration
-* Product filtering and sorting
-* Wishlist functionality
-* User profiles
-* Order tracking
-* Database integration with MongoDB or PostgreSQL
-* Admin analytics dashboard
-* Dark mode support
-
----
-
-# Deployment
-
-The project is deployed on Vercel.
-
-Live Link:
-
-🌐 [https://react-personal-projects-showcase-ap.vercel.app/](https://react-personal-projects-showcase-ap.vercel.app/)
-
----
-
-# Learning Outcomes
-
-This project helped the team gain practical experience in:
-
-* Full-stack development
-* React application architecture
-* REST API integration
-* GitHub collaboration
-* Agile teamwork
-* Debugging and troubleshooting
-* Deployment workflows
-* UI/UX structuring
-
----
-
-# Contributors
-
-Developed collaboratively by the project team.
-
----
-
-# License
+## License
 
 This project is for educational and learning purposes.
-
----
-
-# Acknowledgements
-
-Special thanks to all team members who contributed to the design, backend setup, frontend implementation, debugging, testing, and deployment of the project.
-
-
-<!-- # React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project. -->

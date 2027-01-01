@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 function Forms({ onAdd, isEditing = false, initialProduct = {}, onUpdate, onCancel }) {
   const [productName, setProductName] = useState(initialProduct.name || '')
@@ -8,17 +8,6 @@ function Forms({ onAdd, isEditing = false, initialProduct = {}, onUpdate, onCanc
   const [price, setPrice] = useState(initialProduct.price || '')
   const [category, setCategory] = useState(initialProduct.category || '')
   const [brand, setBrand] = useState(initialProduct.brand || '')
-
-  useEffect(() => {
-    if (isEditing && initialProduct) {
-      setProductName(initialProduct.name || '')
-      setDescription(initialProduct.description || '')
-      setImageUrl(initialProduct.image || '')
-      setPrice(initialProduct.price || '')
-      setCategory(initialProduct.category || '')
-      setBrand(initialProduct.brand || '')
-    }
-  }, [isEditing, initialProduct])
 
   const handleSubmit = (e) => {
     e.preventDefault()
